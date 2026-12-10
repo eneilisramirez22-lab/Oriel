@@ -9,6 +9,16 @@
     <div class="srow tot"><span>Total a pagar contra entrega</span><b>{{ ped.total|money }}</b></div>
   </div>
   <p>Entrega en: {{ ped.direccion }}, {{ ped.ciudad }}.</p>
+  <section class="invoice-card" aria-labelledby="invoice-title">
+    <div>
+      <h2 id="invoice-title">Tu comprobante</h2>
+      <p>Escanea el QR para consultar el comprobante o descarga el PDF. También lo enviaremos al correo que escribiste si el envío está disponible.</p>
+      {% if entrega.email %}<p class="delivery-ok">Comprobante enviado al correo indicado.</p>{% endif %}
+      {% if entrega.whatsapp %}<p class="delivery-ok">Confirmación enviada por WhatsApp al número indicado.</p>{% elif entrega.numero == ped.numero_pedido and ped.whatsapp_opt_in %}<p class="note">Tu pedido está registrado. No pudimos enviar el mensaje de WhatsApp; guarda este comprobante.</p>{% endif %}
+      <a class="btn gold" href="{{ invoice_pdf_url }}">Descargar comprobante PDF</a>
+    </div>
+    <img class="invoice-qr" src="{{ invoice_qr }}" alt="Código QR para abrir el comprobante del pedido {{ ped.numero_pedido }}">
+  </section>
   <a class="btn" href="{{ url_for('catalogo') }}">Seguir explorando</a>
 </section>
 {% endblock %}

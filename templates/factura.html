@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Comprobante {{ ped.numero_pedido }}{% endblock %}
+{% block content %}
+<section class="wrap block invoice-page">
+  <article class="invoice-sheet">
+    <header class="invoice-heading">
+      <div>
+        <p class="invoice-kicker">ORIEL <span>\u00b7</span> RELOJER&Iacute;A</p>
+        <h1>Comprobante de pedido</h1>
+        <p class="invoice-subtitle">Gracias por elegir ORIEL. Este es el resumen de tu compra.</p>
+      </div>
+      <div class="invoice-order"><span>N&Uacute;MERO DE PEDIDO</span><strong>{{ ped.numero_pedido }}</strong></div>
+    </header>
+
+    <div class="invoice-meta">
+      <div><span>FECHA</span><strong>{{ ped.fecha_creacion|fecha }}</strong></div>
+      <div><span>ESTADO</span><strong class="invoice-status">{{ ped.estado|capitalize }}</strong></div>
+      <div><span>PAGO</span><strong>Contra entrega</strong></div>
+    </div>
+
+    <div class="invoice-items">
+      <div class="invoice-table-head"><span>ART&Iacute;CULO</span><span>CANT.</span><span>PRECIO</span><span>IMPORTE</span></div>
+      {% for l in det %}
+      <div class="invoice-item">
+        <strong>{{ l.nombre_producto }}</strong>
+        <span data-label="Cant.">{{ l.cantidad }}</span>
+        <span data-label="Precio">{{ l.precio_unitario|money }}</span>
+        <strong data-label="Importe">{{ l.subtotal|money }}</strong>
+      </div>
+      {% endfor %}
+      <div class="invoice-total"><span>Total a pagar al recibir</span><strong>{{ ped.total|money }}</strong></div>
+    </div>
+
+    <section class="invoice-bottom" aria-label="Verificaci&oacute;n del comprobante">
+      <div class="invoice-message">
+        <span class="invoice-check" aria-hidden="true">&#10003;</span>
+        <div><h2>Tu pedido est&aacute; registrado</h2><p>El pago se realiza al recibir tus relojes. Guarda este comprobante para consultar el resumen cuando lo necesites.</p></div>
+      </div>
+      <div class="invoice-qrbox">
+        <img class="invoice-qr" src="{{ invoice_qr }}" alt="C&oacute;digo QR para abrir este comprobante">
+        <span>ESCANEA PARA CONSULTAR</span>
+      </div>
+    </section>
+
+    <footer class="invoice-footer">
+      <span>Comprobante comercial de pedido. No es una factura fiscal ni incluye NCF.</span>
+      <a class="btn gold" href="{{ url_for('factura_publica', numero=ped.numero_pedido, token=request.args.get('token'), formato='pdf') }}">Descargar comprobante PDF</a>
+    </footer>
+  </article>
+</section>
+{% endblock %}

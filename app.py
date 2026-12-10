@@ -6,13 +6,16 @@ que vive solo en el servidor (variables de entorno).
 import os
 import re
 import secrets
+from io import BytesIO
 from functools import wraps
 from types import SimpleNamespace
 
 from dotenv import load_dotenv
-from flask import (Flask, abort, flash, redirect, render_template, request,
-                   session, url_for)
+from flask import (Flask, abort, flash, make_response, redirect, render_template,
+                   request, send_file, session, url_for)
+from itsdangerous import BadSignature, URLSafeSerializer
 from supabase import create_client
+from notifications import invoice_pdf, qr_png_data, send_invoice_email, send_whatsapp, whatsapp_number
 
 load_dotenv()
 
@@ -32,6 +35,10 @@ SUPABASE_CONFIGURED = bool(
     and SUPABASE_SECRET_KEY
     and "TU-PROYECTO" not in SUPABASE_URL
     and "TU_CLAVE" not in SUPABASE_SECRET_KEY
+)
+invoice_signer = URLSafeSerializer(
+    os.getenv("INVOICE_SIGNING_KEY") or SUPABASE_SECRET_KEY or app.secret_key,
+    salt="oriel-order-invoice",
 )
 
 
@@ -255,6 +262,17 @@ def globales():
             "address": os.getenv("STORE_ADDRESS", "Santo Domingo, República Dominicana"),
         },
     }
+
+
+def enlace_factura(numero, token=None, formato=None):
+    token = token or invoice_signer.dumps({"numero": numero})
+    path = url_for("factura_publica", numero=numero, token=token, formato=formato)
+    base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base and os.getenv("FLASK_ENV") == "production":
+        base = "https://oriel-2mo8.onrender.com"
+    return f"{base}{path}" if base else url_for(
+        "factura_publica", numero=numero, token=token, formato=formato, _external=True
+    )
 
 
 @app.errorhandler(400)
@@ -510,6 +528,9 @@ def checkout():
             flash("Tu carrito está vacío o la sesión de compra expiró.", "error")
             return redirect(url_for("carrito"))
         d, e = validar_cliente(request.form)
+        whatsapp_opt_in = request.form.get("whatsapp_opt_in") == "yes"
+        if whatsapp_opt_in and not whatsapp_number(d["telefono"]):
+            e["telefono"] = "Para recibir WhatsApp, incluye un número válido con código de país."
         if e:
             return render_template("checkout.html", lines=lines, total=total, d=d, e=e,
                                    clave=clave)
@@ -522,6 +543,7 @@ def checkout():
                 "p_notas": d["notas"] or None, "p_items": items}).execute().data
             fila = r[0] if isinstance(r, list) else r
             numero = fila["o_numero"]
+            pedido_repetido = bool(fila.get("o_repetido"))
         except Exception as ex:
             msg = str(ex)
             if "STOCK_INSUFICIENTE" in msg:
@@ -537,6 +559,44 @@ def checkout():
         session["ultimo_pedido"] = numero
         session["cart"] = {}
         session.pop("checkout_clave", None)
+        if not pedido_repetido:
+            invoice_url = enlace_factura(numero)
+            entrega = {"numero": numero, "email": False, "whatsapp": False}
+            consentimiento_guardado = False
+            if whatsapp_opt_in:
+                try:
+                    db.table("pedidos").update({"whatsapp_opt_in": True}).eq(
+                        "numero_pedido", numero
+                    ).execute()
+                    consentimiento_guardado = True
+                except Exception:
+                    app.logger.exception("No se pudo guardar el consentimiento de WhatsApp")
+            try:
+                pedido_db = db.table("pedidos").select("*").eq(
+                    "numero_pedido", numero
+                ).limit(1).execute().data
+                if pedido_db:
+                    detalle_db = db.table("detalle_pedidos").select("*").eq(
+                        "pedido_id", pedido_db[0]["id"]
+                    ).execute().data
+                    pdf = invoice_pdf(pedido_db[0], detalle_db, invoice_url, {
+                        "email": os.getenv("STORE_EMAIL", ""),
+                        "address": os.getenv("STORE_ADDRESS", ""),
+                    })
+                    entrega["email"] = send_invoice_email(
+                        d["correo"], pedido_db[0], pdf, invoice_url
+                    )
+                    if not entrega["email"]:
+                        app.logger.warning("No se pudo enviar el comprobante por email")
+                    if whatsapp_opt_in and consentimiento_guardado:
+                        entrega["whatsapp"] = send_whatsapp(
+                            d["telefono"], pedido_db[0], invoice_url
+                        )
+                        if not entrega["whatsapp"]:
+                            app.logger.warning("No se pudo enviar la confirmación por WhatsApp")
+            except Exception:
+                app.logger.exception("Pedido guardado; falló la preparación o entrega del comprobante")
+            session["entrega_pedido"] = entrega
         return redirect(url_for("confirmacion", numero=numero))
 
     if not lines:
@@ -555,7 +615,50 @@ def confirmacion(numero):
     if not ped:
         abort(404)
     det = db.table("detalle_pedidos").select("*").eq("pedido_id", ped[0]["id"]).execute().data
-    return render_template("confirmacion.html", ped=ped[0], det=det)
+    invoice_url = enlace_factura(numero)
+    invoice_pdf_url = enlace_factura(numero, formato="pdf")
+    entrega = session.get("entrega_pedido", {})
+    if entrega.get("numero") != numero:
+        entrega = {}
+    return render_template("confirmacion.html", ped=ped[0], det=det,
+                           invoice_url=invoice_url, invoice_qr=qr_png_data(invoice_url),
+                           invoice_pdf_url=invoice_pdf_url, entrega=entrega)
+
+
+@app.get("/factura/<numero>")
+def factura_publica(numero):
+    token = request.args.get("token", "")
+    try:
+        claims = invoice_signer.loads(token)
+    except BadSignature:
+        abort(404)
+    if not isinstance(claims, dict) or claims.get("numero") != numero:
+        abort(404)
+    pedido = db.table("pedidos").select("*").eq(
+        "numero_pedido", numero
+    ).limit(1).execute().data
+    if not pedido:
+        abort(404)
+    det = db.table("detalle_pedidos").select("*").eq(
+        "pedido_id", pedido[0]["id"]
+    ).execute().data
+    invoice_url = enlace_factura(numero, token)
+    if request.args.get("formato") == "pdf":
+        content = invoice_pdf(pedido[0], det, invoice_url, {
+            "email": os.getenv("STORE_EMAIL", ""),
+            "address": os.getenv("STORE_ADDRESS", ""),
+        })
+        response = send_file(BytesIO(content), mimetype="application/pdf", as_attachment=True,
+                             download_name=f"ORIEL-{numero}.pdf")
+    else:
+        response = make_response(render_template(
+            "factura.html", ped=pedido[0], det=det,
+            invoice_url=invoice_url, invoice_qr=qr_png_data(invoice_url),
+        ))
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 # -------------------------------------------------------------------- admin

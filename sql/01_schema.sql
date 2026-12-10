@@ -38,6 +38,7 @@ create table if not exists pedidos (
   direccion text not null,
   ciudad text not null,
   notas text,
+  whatsapp_opt_in boolean not null default false,
   subtotal numeric(12,2) not null default 0,
   total numeric(12,2) not null default 0,
   estado text not null default 'pendiente'
@@ -74,6 +75,8 @@ create table if not exists administradores (
   rol text not null default 'admin' check (rol in ('admin')),
   fecha_creacion timestamptz not null default now()
 );
+
+alter table pedidos add column if not exists whatsapp_opt_in boolean not null default false;
 
 alter table categorias enable row level security;
 alter table productos enable row level security;
@@ -152,3 +155,5 @@ revoke execute on function crear_pedido(text,text,text,text,text,text,text,jsonb
 revoke execute on function cambiar_estado_pedido(bigint,text) from public, anon, authenticated;
 grant execute on function crear_pedido(text,text,text,text,text,text,text,jsonb) to service_role;
 grant execute on function cambiar_estado_pedido(bigint,text) to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;

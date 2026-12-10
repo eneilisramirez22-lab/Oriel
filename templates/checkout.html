@@ -7,6 +7,7 @@
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="clave" value="{{ clave }}">
     <label>Nombre completo *<input name="nombre" value="{{ d.nombre }}" required>{{ err(e,'nombre') }}</label>
     <label>Teléfono *<input type="tel" name="telefono" value="{{ d.telefono }}" required>{{ err(e,'telefono') }}</label>
+    <label class="consent"><input type="checkbox" name="whatsapp_opt_in" value="yes" {% if request.form.get('whatsapp_opt_in') == 'yes' %}checked{% endif %}> Acepto recibir por WhatsApp, en el número indicado, la confirmación de mi pedido y el enlace a su comprobante. Es un mensaje transaccional; puedo dejar esta casilla sin marcar.</label>
     <label>Correo electrónico *<input type="email" name="correo" value="{{ d.correo }}" required>{{ err(e,'correo') }}</label>
     <label>Dirección de entrega *<input name="direccion" value="{{ d.direccion }}" required>{{ err(e,'direccion') }}</label>
     <label>Ciudad o sector *<input name="ciudad" value="{{ d.ciudad }}" required>{{ err(e,'ciudad') }}</label>
