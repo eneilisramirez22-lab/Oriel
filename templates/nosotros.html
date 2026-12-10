@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Nosotros{% endblock %}
+{% block content %}
+<section class="wrap block prose">
+  <h1>Nosotros</h1>
+  <h2>Nuestra historia</h2>
+  <p>Oriel nació de una idea sencilla: comprar un reloj debería ser tan claro como leer la hora. Seleccionamos modelos con buena construcción, los describimos tal como son y los entregamos con el cuidado que merece una pieza que se usa todos los días.</p>
+  <div class="trio">
+    <div><h2>Misión</h2><p>Ofrecer relojes de calidad con información veraz, precios claros y un proceso de compra sin sorpresas.</p></div>
+    <div><h2>Visión</h2><p>Ser la tienda de relojes en la que la gente confía para su primera pieza y para la siguiente.</p></div>
+    <div><h2>Valores</h2><p>Honestidad en las fichas técnicas, respeto por el cliente, puntualidad y gusto por el detalle.</p></div>
+  </div>
+  <h2>Compromiso con la calidad</h2>
+  <p>Cada ficha muestra únicamente los datos registrados en nuestro inventario: material, movimiento, resistencia al agua y medidas. Si un dato no aplica a un modelo, no lo mostramos.</p>
+  <h2>Atención al cliente</h2>
+  <p>Escríbenos desde la <a href="{{ url_for('contacto') }}">página de contacto</a> y te responderemos por correo. Si tu pedido tiene algún inconveniente, queremos saberlo.</p>
+</section>
+{% endblock %}

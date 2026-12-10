@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import card with context %}
+{% block title %}Catálogo{% endblock %}
+{% block content %}
+<section class="catalog-hero">
+  <div class="wrap catalog-hero-inner">
+    <p class="catalog-eyebrow">Colección ORIEL</p>
+    <h1>Nuestros relojes</h1>
+    <p>Explora modelos disponibles, compara marcas y encuentra el reloj que acompaña tu estilo.</p>
+  </div>
+</section>
+<section class="wrap block catalog-section">
+  {% if marcas %}
+  <div class="brand-filter" aria-label="Filtrar por marca">
+    <a class="brand-chip {{ 'active' if not f.marca }}" href="{{ url_for('catalogo', categoria=f.categoria, min=f.min, max=f.max, orden=f.orden, disp=1 if f.disp else none) }}">Todas las marcas</a>
+    {% for m in marcas %}
+    <a class="brand-chip {{ 'active' if f.marca == m }}" href="{{ url_for('catalogo', marca=m, categoria=f.categoria, min=f.min, max=f.max, orden=f.orden, disp=1 if f.disp else none) }}">{{ m }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form class="filters" method="get" action="{{ url_for('catalogo') }}">
+    <label>Buscar por nombre<input type="search" name="q" value="{{ f.q }}" maxlength="80"></label>
+    <label>Marca<select name="marca"><option value="">Todas</option>{% for m in marcas %}<option {{ 'selected' if f.marca == m }}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Categoría<select name="categoria"><option value="">Todas</option>{% for c in categorias %}<option value="{{ c.id }}" {{ 'selected' if f.categoria == c.id }}>{{ c.nombre }}</option>{% endfor %}</select></label>
+    <label>Precio mínimo<input type="number" name="min" min="0" step="any" value="{{ f.min }}"></label>
+    <label>Precio máximo<input type="number" name="max" min="0" step="any" value="{{ f.max }}"></label>
+    <label>Ordenar por<select name="orden">
+      <option value="novedades" {{ 'selected' if f.orden == 'novedades' }}>Novedades</option>
+      <option value="precio_asc" {{ 'selected' if f.orden == 'precio_asc' }}>Precio: menor a mayor</option>
+      <option value="precio_desc" {{ 'selected' if f.orden == 'precio_desc' }}>Precio: mayor a menor</option></select></label>
+    <label class="check"><input type="checkbox" name="disp" value="1" {{ 'checked' if f.disp }}> Solo disponibles</label>
+    <div class="f-actions"><button class="btn">Aplicar filtros</button><a class="btn ghost" href="{{ url_for('catalogo') }}">Limpiar</a></div>
+  </form>
+  <div class="catalog-toolbar">
+    <p class="count"><b>{{ productos|length }}</b> {{ 'reloj disponible' if productos|length == 1 else 'relojes encontrados' }}</p>
+  </div>
+  {% if productos %}<div class="catalog-grid">{% for p in productos %}{{ card(p) }}{% endfor %}</div>
+  {% else %}<div class="empty catalog-empty"><p><b>Próximamente habrá relojes disponibles.</b></p>{% if f.q or f.marca or f.categoria or f.min or f.max or f.disp %}<p>No encontramos coincidencias con estos filtros.</p>{% endif %}<a class="btn" href="{{ url_for('catalogo') }}">Ver todos los relojes</a></div>{% endif %}
+</section>
+{% endblock %}

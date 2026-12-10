@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pedido {{ ped.numero_pedido }}{% endblock %}
+{% block content %}<section class="wrap block">{% include "admin/_nav.html" %}<h1>Pedido {{ ped.numero_pedido }}</h1>
+<p>{{ ped.nombre_cliente }} · {{ ped.telefono }} · {{ ped.correo }}</p><p>{{ ped.direccion }}, {{ ped.ciudad }}</p>{% if ped.notas %}<p>Notas: {{ ped.notas }}</p>{% endif %}
+<div class="summary flat">{% for l in det %}<div class="srow"><span>{{ l.cantidad }} × {{ l.nombre_producto }} ({{ l.precio_unitario|money }})</span><span>{{ l.subtotal|money }}</span></div>{% endfor %}
+<div class="srow tot"><span>Total ({{ ped.metodo_pago.replace('_',' ') }})</span><b>{{ ped.total|money }}</b></div></div>
+<form method="post" class="form inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Estado<select name="estado">{% for s in estados %}<option {{ 'selected' if s == ped.estado }}>{{ s }}</option>{% endfor %}</select></label>
+<button class="btn">Actualizar estado</button></form>
+<p class="note">Al cancelar un pedido, el inventario de sus productos se restituye automáticamente.</p></section>{% endblock %}

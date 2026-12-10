@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import err %}
+{% block title %}Producto{% endblock %}
+{% block content %}<section class="wrap block narrow">{% include "admin/_nav.html" %}
+<h1>{{ 'Editar' if p.id else 'Nuevo' }} producto</h1>
+<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Nombre *<input name="nombre" value="{{ p.nombre }}" required>{{ err(e,'nombre') }}</label>
+<label>Marca *<input name="marca" value="{{ p.marca }}" required>{{ err(e,'marca') }}</label>
+<label>Modelo<input name="modelo" value="{{ p.modelo or '' }}"></label>
+<label>Categoría<select name="categoria_id"><option value="">Sin categoría</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if p.categoria_id == c.id }}>{{ c.nombre }}</option>{% endfor %}</select></label>
+<label>Descripción<textarea name="descripcion" rows="4">{{ p.descripcion }}</textarea></label>
+<label>Precio (RD$) *<input type="number" name="precio" min="0" step="0.01" value="{{ p.precio }}" required>{{ err(e,'precio') }}</label>
+<label>Stock *<input type="number" name="stock" min="0" step="1" value="{{ p.stock if p.stock is not none else 0 }}" required>{{ err(e,'stock') }}</label>
+<label>Imagen principal (https:// o /static/)<input name="imagen" value="{{ p.imagen or '' }}">{{ err(e,'imagen') }}</label>
+<label>Imágenes adicionales (una URL por línea)<textarea name="imagenes_adicionales" rows="3">{{ (p.imagenes_adicionales or [])|join('\n') }}</textarea></label>
+<label>Material<input name="material" value="{{ p.material or '' }}"></label>
+<label>Color<input name="color" value="{{ p.color or '' }}"></label>
+<label>Movimiento<input name="movimiento" value="{{ p.movimiento or '' }}"></label>
+<label>Resistencia al agua<input name="resistencia_agua" value="{{ p.resistencia_agua or '' }}"></label>
+<label class="check"><input type="checkbox" name="destacado" value="1" {{ 'checked' if p.destacado }}> Producto destacado</label>
+<label class="check"><input type="checkbox" name="estado" value="activo" {{ 'checked' if p.estado != 'inactivo' }}> Visible en la tienda</label>
+<button class="btn gold">Guardar producto</button></form></section>{% endblock %}

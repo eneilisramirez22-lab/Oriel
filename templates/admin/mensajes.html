@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Mensajes{% endblock %}
+{% block content %}<section class="wrap block">{% include "admin/_nav.html" %}<h1>Mensajes de contacto</h1>
+{% for r in rows %}<article class="msg {{ r.estado }}"><p><b>{{ r.asunto }}</b> — {{ r.nombre }} ({{ r.correo }}{% if r.telefono %}, {{ r.telefono }}{% endif %}) <small>{{ r.fecha_creacion|fecha }}</small></p><p>{{ r.mensaje }}</p>
+{% if r.estado == 'nuevo' %}<form method="post" action="{{ url_for('admin_mensaje_leido', mid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link">Marcar como leído</button></form>{% endif %}</article>
+{% else %}<p class="empty">No hay mensajes.</p>{% endfor %}</section>{% endblock %}

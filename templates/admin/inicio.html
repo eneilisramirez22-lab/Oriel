@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Administración{% endblock %}
+{% block content %}<section class="wrap block">{% include "admin/_nav.html" %}
+<h1>Resumen</h1>
+<div class="trio">
+<a class="stat" href="{{ url_for('admin_pedidos') }}"><b>{{ n.pedidos }}</b><span>pedidos pendientes</span></a>
+<a class="stat" href="{{ url_for('admin_mensajes') }}"><b>{{ n.mensajes }}</b><span>mensajes nuevos</span></a>
+<a class="stat" href="{{ url_for('admin_productos') }}"><b>{{ n.productos }}</b><span>productos activos</span></a>
+</div></section>{% endblock %}

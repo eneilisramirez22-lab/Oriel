@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ p.nombre }}{% endblock %}
+{% block desc %}{{ p.descripcion|truncate(150) }}{% endblock %}
+{% block content %}
+<section class="wrap block prod">
+  <div class="gallery">
+    <div class="main-img">{% if fotos %}<img src="{{ fotos[idx] }}" alt="{{ p.nombre }}">{% endif %}</div>
+    {% if fotos|length > 1 %}<div class="thumbs">{% for f in fotos %}<a href="{{ url_for('producto', pid=p.id, img=loop.index0) }}" class="{{ 'on' if loop.index0 == idx }}" aria-label="Foto {{ loop.index }}"><img src="{{ f }}" alt=""></a>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="info">
+    <p class="brand">{{ p.marca }}</p>
+    <h1>{{ p.nombre }}</h1>
+    <p class="price big">{{ p.precio|money }}</p>
+    <p class="avail {{ 'ok' if p.stock > 0 else 'no' }}">{% if p.stock > 3 %}Disponible{% elif p.stock > 0 %}Quedan {{ p.stock }} unidades{% else %}Agotado{% endif %}</p>
+    <p>{{ p.descripcion }}</p>
+    {% if p.stock > 0 %}
+    <form method="post" action="{{ url_for('carrito_agregar') }}" class="qty-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ p.id }}">
+      <input type="hidden" name="next" value="{{ url_for('producto', pid=p.id) }}">
+      <label>Cantidad<select name="cantidad">{% for n in range(1, max_qty + 1) %}<option>{{ n }}</option>{% endfor %}</select></label>
+      <button class="btn gold">Agregar al carrito</button>
+    </form>{% endif %}
+    <h2 class="spec-h">Características técnicas</h2>
+    <dl class="specs">
+      {% for label, v in [('Marca', p.marca), ('Modelo', p.modelo), ('Categoría', p.categorias.nombre if p.categorias else None), ('Material', p.material), ('Color', p.color), ('Movimiento', p.movimiento), ('Resistencia al agua', p.resistencia_agua)] %}
+        {% if v %}<div><dt>{{ label }}</dt><dd>{{ v }}</dd></div>{% endif %}{% endfor %}
+    </dl>
+    <a class="btn ghost" href="{{ url_for('catalogo') }}">Volver al catálogo</a>
+  </div>
+</section>
+{% endblock %}

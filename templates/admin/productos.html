@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}<section class="wrap block">{% include "admin/_nav.html" %}
+<div class="head"><h1>Productos</h1><a class="btn" href="{{ url_for('admin_producto_form') }}">Nuevo producto</a></div>
+<div class="tbl"><table><thead><tr><th>Nombre</th><th>Marca</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.nombre }}</td><td>{{ r.marca }}</td><td>{{ r.categorias.nombre if r.categorias }}</td><td>{{ r.precio|money }}</td><td>{{ r.stock }}</td><td>{{ r.estado }}</td>
+<td class="row-actions"><a href="{{ url_for('admin_producto_form', pid=r.id) }}">Editar</a>
+{% if r.estado == 'activo' %}<form method="post" action="{{ url_for('admin_producto_archivar', pid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link">Archivar</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7">Aún no hay productos.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}<section class="wrap block">{% include "admin/_nav.html" %}<h1>Pedidos</h1>
+<div class="tbl"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{{ url_for('admin_pedido', pid=r.id) }}">{{ r.numero_pedido }}</a></td><td>{{ r.nombre_cliente }}</td><td>{{ r.total|money }}</td><td>{{ r.estado }}</td><td>{{ r.fecha_creacion|fecha }}</td></tr>
+{% else %}<tr><td colspan="5">Aún no hay pedidos.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

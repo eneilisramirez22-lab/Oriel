@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import err %}
+{% block title %}Finalizar pedido{% endblock %}
+{% block content %}
+<section class="wrap block checkout">
+  <form method="post" class="form" novalidate>
+    <h1>Finalizar pedido</h1>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="clave" value="{{ clave }}">
+    <label>Nombre completo *<input name="nombre" value="{{ d.nombre }}" required>{{ err(e,'nombre') }}</label>
+    <label>Teléfono *<input type="tel" name="telefono" value="{{ d.telefono }}" required>{{ err(e,'telefono') }}</label>
+    <label>Correo electrónico *<input type="email" name="correo" value="{{ d.correo }}" required>{{ err(e,'correo') }}</label>
+    <label>Dirección de entrega *<input name="direccion" value="{{ d.direccion }}" required>{{ err(e,'direccion') }}</label>
+    <label>Ciudad o sector *<input name="ciudad" value="{{ d.ciudad }}" required>{{ err(e,'ciudad') }}</label>
+    <label>Información adicional<textarea name="notas" rows="3" maxlength="600">{{ d.notas }}</textarea></label>
+    <p class="note">Método de pago: <b>contra entrega</b>. No solicitamos datos de tarjeta.</p>
+    <button class="btn gold">Confirmar pedido</button>
+  </form>
+  <aside class="summary">
+    <h2>Resumen</h2>
+    {% for l in lines %}<div class="srow"><span>{{ l.qty }} × {{ l.p.nombre }}</span><span>{{ l.sub|money }}</span></div>{% endfor %}
+    <div class="srow tot"><span>Total</span><b>{{ total|money }}</b></div>
+    <p class="note">El importe final se calcula con los precios vigentes al confirmar.</p>
+    <a href="{{ url_for('carrito') }}">Modificar carrito</a>
+  </aside>
+</section>
+{% endblock %}

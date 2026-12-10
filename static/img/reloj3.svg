@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Reloj">
+<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7bbc2"/><stop offset="1" stop-color="#6b6e74"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#17181a"/></radialGradient></defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<rect x="255" y="0" width="90" height="600" fill="#26282c"/>
+<rect x="518" y="280" width="32" height="40" rx="6" fill="url(#c)"/>
+<circle cx="300" cy="300" r="222" fill="url(#c)"/><circle cx="300" cy="300" r="204" fill="#1f3a5f"/>
+<line x1="300.0" y1="128.0" x2="300.0" y2="110.0" stroke="#f1f1f1" stroke-width="4"/><line x1="390.0" y1="144.1" x2="395.0" y2="135.5" stroke="#f1f1f1" stroke-width="2"/><line x1="455.9" y1="210.0" x2="464.5" y2="205.0" stroke="#f1f1f1" stroke-width="2"/><line x1="472.0" y1="300.0" x2="490.0" y2="300.0" stroke="#f1f1f1" stroke-width="4"/><line x1="455.9" y1="390.0" x2="464.5" y2="395.0" stroke="#f1f1f1" stroke-width="2"/><line x1="390.0" y1="455.9" x2="395.0" y2="464.5" stroke="#f1f1f1" stroke-width="2"/><line x1="300.0" y1="472.0" x2="300.0" y2="490.0" stroke="#f1f1f1" stroke-width="4"/><line x1="210.0" y1="455.9" x2="205.0" y2="464.5" stroke="#f1f1f1" stroke-width="2"/><line x1="144.1" y1="390.0" x2="135.5" y2="395.0" stroke="#f1f1f1" stroke-width="2"/><line x1="128.0" y1="300.0" x2="110.0" y2="300.0" stroke="#f1f1f1" stroke-width="4"/><line x1="144.1" y1="210.0" x2="135.5" y2="205.0" stroke="#f1f1f1" stroke-width="2"/><line x1="210.0" y1="144.1" x2="205.0" y2="135.5" stroke="#f1f1f1" stroke-width="2"/>
+<line x1="300" y1="300" x2="300" y2="165" stroke="#e8e8e8" stroke-width="9" stroke-linecap="round"/>
+<line x1="300" y1="300" x2="372" y2="258" stroke="#e8e8e8" stroke-width="12" stroke-linecap="round"/>
+<line x1="300" y1="330" x2="300" y2="140" stroke="#e8e8e8" stroke-width="2.5"/><circle cx="300" cy="300" r="9" fill="#e8e8e8"/></svg>

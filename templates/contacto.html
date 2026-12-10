@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import err %}
+{% block title %}Contacto{% endblock %}
+{% block content %}
+<section class="wrap block narrow">
+  <h1>Contacto</h1>
+  <p>Cuéntanos qué necesitas. Los campos con asterisco son obligatorios.</p>
+  <form method="post" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Nombre *<input name="nombre" value="{{ d.nombre }}" required minlength="2" maxlength="200">{{ err(e,'nombre') }}</label>
+    <label>Correo electrónico *<input type="email" name="correo" value="{{ d.correo }}" required>{{ err(e,'correo') }}</label>
+    <label>Teléfono<input type="tel" name="telefono" value="{{ d.telefono }}" maxlength="20">{{ err(e,'telefono') }}</label>
+    <label>Asunto *<input name="asunto" value="{{ d.asunto }}" required minlength="3" maxlength="200">{{ err(e,'asunto') }}</label>
+    <label>Mensaje *<textarea name="mensaje" rows="6" required minlength="10" maxlength="2000">{{ d.mensaje }}</textarea>{{ err(e,'mensaje') }}</label>
+    <button class="btn gold">Enviar mensaje</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block title %}Error 404 | ORIEL Relojes{% endblock %}
+
+{% block content %}
+
+<section class="wrap block narrow" style="
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px;
+">
+
+    <p style="
+        color: #c5a059;
+        letter-spacing: 5px;
+        font-size: 14px;
+        font-weight: bold;
+    ">
+        ORIEL RELOJES
+    </p>
+
+    <h1 style="
+        font-size: clamp(90px, 18vw, 150px);
+        color: #c5a059;
+        margin: 15px 0;
+        line-height: 1;
+    ">
+        404
+    </h1>
+
+    <h2 style="margin-bottom: 15px;">
+        ¡Página no encontrada!
+    </h2>
+
+    <p style="
+        max-width: 450px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    ">
+        Parece que el tiempo nos ha llevado a otra dirección.
+        La página que buscas no existe o ha sido trasladada.
+        Explora nuestra colección y encuentra tu próximo reloj.
+    </p>
+
+    <a href="/" class="btn">
+        Volver al inicio
+    </a>
+
+</section>
+
+{% endblock %}

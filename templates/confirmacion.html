@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Pedido confirmado{% endblock %}
+{% block content %}
+<section class="wrap block narrow">
+  <h1>Pedido registrado</h1>
+  <p>Gracias, {{ ped.nombre_cliente }}. Tu número de pedido es <b>{{ ped.numero_pedido }}</b>. Te contactaremos al {{ ped.telefono }} para coordinar la entrega.</p>
+  <div class="summary flat">
+    {% for l in det %}<div class="srow"><span>{{ l.cantidad }} × {{ l.nombre_producto }} ({{ l.precio_unitario|money }})</span><span>{{ l.subtotal|money }}</span></div>{% endfor %}
+    <div class="srow tot"><span>Total a pagar contra entrega</span><b>{{ ped.total|money }}</b></div>
+  </div>
+  <p>Entrega en: {{ ped.direccion }}, {{ ped.ciudad }}.</p>
+  <a class="btn" href="{{ url_for('catalogo') }}">Seguir explorando</a>
+</section>
+{% endblock %}

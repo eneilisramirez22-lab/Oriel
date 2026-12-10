@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ORIEL{% endblock %} | ORIEL Relojes</title>
+<meta name="description" content="{% block desc %}Relojes seleccionados con criterio: acero, cristal de zafiro y garantía real.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="{{ url_for('inicio') }}" aria-label="ORIEL, inicio">
+      <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 8v12l7 4" fill="none" stroke="var(--laton)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Oriel</span>
+    </a>
+    <input type="checkbox" id="menu" class="menu-toggle" aria-label="Abrir menú">
+    <label for="menu" class="burger" aria-hidden="true"><i></i></label>
+    <nav class="nav">
+      <a href="{{ url_for('inicio') }}">Inicio</a>
+      <a href="{{ url_for('catalogo') }}">Catálogo</a>
+      <a href="{{ url_for('nosotros') }}">Nosotros</a>
+      <a href="{{ url_for('contacto') }}">Contacto</a>
+      {% if session.admin %}<a href="{{ url_for('admin_inicio') }}">Administración</a>{% endif %}
+      <a class="cart-link" href="{{ url_for('carrito') }}">Carrito{% if cart_count %}<b>{{ cart_count }}</b>{% endif %}</a>
+    </nav>
+  </div>
+</header>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+<div class="wrap flashes">{% for c, m in msgs %}<p class="flash {{ c }}" role="status">{{ m }}</p>{% endfor %}</div>
+{% endif %}{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><p class="logo-sm">Oriel</p><p>Relojes seleccionados con criterio, enviados con cuidado.</p></div>
+    <div><p class="h">Tienda</p><a href="{{ url_for('catalogo') }}">Catálogo</a><a href="{{ url_for('carrito') }}">Carrito</a><a href="{{ url_for('nosotros') }}">Nosotros</a></div>
+    <div><p class="h">Contacto</p><p>{{ store.email }}</p><p>{{ store.phone }}</p><p>{{ store.address }}</p></div>
+    <div><p class="h">Compra</p><p>Pago contra entrega.</p><p>Verificamos el inventario antes de confirmar cada pedido.</p></div>
+  </div>
+  <p class="wrap copy">© ORIEL. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

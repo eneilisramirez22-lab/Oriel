@@ -1,0 +1,27 @@
+{% macro card(p) %}
+<article class="card">
+  <a class="card-img" href="{{ url_for('producto', pid=p.id) }}">
+    <span class="card-no-image">Imagen próximamente</span>
+    {% if p|product_image %}<img src="{{ p|product_image }}" alt="Reloj {{ p.nombre }}" loading="lazy" onerror="this.style.display='none'">{% endif %}
+    {% if p.stock < 1 %}<span class="tag out">Agotado</span>{% elif p.stock <= 3 %}<span class="tag low">Quedan {{ p.stock }}</span>{% endif %}
+  </a>
+  <div class="card-body">
+    <p class="brand">{{ p.marca }}</p>
+    <h3><a href="{{ url_for('producto', pid=p.id) }}">{{ p.nombre }}</a></h3>
+    {% if p.categorias %}<p class="cat">{{ p.categorias.nombre }}</p>{% endif %}
+    <p class="desc">{{ p.descripcion|truncate(90) }}</p>
+    <p class="price">{{ p.precio|money }}</p>
+    <p class="avail {{ 'ok' if p.stock > 0 else 'no' }}">{{ 'Disponible' if p.stock > 0 else 'No disponible' }}</p>
+    <div class="actions">
+      <a class="btn ghost" href="{{ url_for('producto', pid=p.id) }}">Ver detalles</a>
+      {% if p.stock > 0 %}
+      <form method="post" action="{{ url_for('carrito_agregar') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ p.id }}">
+        <input type="hidden" name="cantidad" value="1"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <button class="btn">Agregar al carrito</button>
+      </form>{% endif %}
+    </div>
+  </div>
+</article>
+{% endmacro %}
+{% macro err(e, k) %}{% if e.get(k) %}<span class="err">{{ e[k] }}</span>{% endif %}{% endmacro %}

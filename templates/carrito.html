@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Carrito{% endblock %}
+{% block content %}
+<section class="wrap block">
+  <h1>Tu carrito</h1>
+  {% if lines %}
+  <div class="cart">
+    {% for l in lines %}
+    <div class="line">
+      <img src="{{ l.p|product_image }}" alt="{{ l.p.nombre }}" loading="lazy" onerror="this.style.display='none'">
+      <div><a href="{{ url_for('producto', pid=l.p.id) }}"><b>{{ l.p.nombre }}</b></a><p class="brand">{{ l.p.marca }}</p><p>{{ l.p.precio|money }} c/u</p></div>
+      <div class="qty">
+        <form method="post" action="{{ url_for('carrito_actualizar') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ l.p.id }}"><button class="sq" name="accion" value="menos" aria-label="Disminuir cantidad">−</button></form>
+        <span>{{ l.qty }}</span>
+        <form method="post" action="{{ url_for('carrito_actualizar') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ l.p.id }}"><button class="sq" name="accion" value="mas" aria-label="Aumentar cantidad">+</button></form>
+      </div>
+      <p class="sub">{{ l.sub|money }}</p>
+      <form method="post" action="{{ url_for('carrito_eliminar') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ l.p.id }}"><button class="link">Eliminar</button></form>
+    </div>{% endfor %}
+    <div class="total"><span>Total</span><b>{{ total|money }}</b></div>
+    <div class="actions end"><a class="btn ghost" href="{{ url_for('catalogo') }}">Continuar comprando</a><a class="btn gold" href="{{ url_for('checkout') }}">Finalizar pedido</a></div>
+  </div>
+  {% else %}<div class="empty"><p>Tu carrito está vacío.</p><a class="btn" href="{{ url_for('catalogo') }}">Explorar el catálogo</a></div>{% endif %}
+</section>
+{% endblock %}

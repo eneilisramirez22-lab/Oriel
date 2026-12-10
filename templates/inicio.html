@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% from "_macros.html" import card with context %}
+{% block title %}Relojes con carácter{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>El tiempo, bien elegido.</h1>
+      <p class="lead">Acero, cristal de zafiro y movimientos fiables. Cada reloj de Oriel pasa por una revisión antes de salir hacia tu muñeca.</p>
+      <a class="btn gold" href="{{ url_for('catalogo') }}">Explorar el catálogo</a>
+    </div>
+    <svg class="dial" viewBox="0 0 600 600" role="img" aria-label="Esfera de reloj con segundero en movimiento">
+      <defs><linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7dadf"/><stop offset="1" stop-color="#5d6066"/></linearGradient></defs>
+      <circle cx="300" cy="300" r="270" fill="url(#hc)"/><circle cx="300" cy="300" r="246" fill="#1b1c1f"/>
+      <circle cx="300" cy="300" r="236" fill="none" stroke="#3a3d42" stroke-width="2"/>
+      {% for i in range(60) %}{% set a = i * 6 %}<line x1="300" y1="{{ 68 if i % 5 == 0 else 76 }}" x2="300" y2="90" stroke="{{ '#a8864f' if i % 5 == 0 else '#6d7076' }}" stroke-width="{{ 5 if i % 5 == 0 else 2 }}" transform="rotate({{ a }} 300 300)"/>{% endfor %}
+      <line x1="300" y1="300" x2="300" y2="150" stroke="#f3f4f5" stroke-width="12" stroke-linecap="round" transform="rotate(300 300 300)"/>
+      <line x1="300" y1="300" x2="300" y2="110" stroke="#f3f4f5" stroke-width="8" stroke-linecap="round" transform="rotate(60 300 300)"/>
+      <g class="sweep"><line x1="300" y1="345" x2="300" y2="86" stroke="#a8864f" stroke-width="3"/></g>
+      <circle cx="300" cy="300" r="11" fill="#a8864f"/>
+    </svg>
+  </div>
+</section>
+
+<section class="wrap block">
+  <div class="head"><h2>Selección destacada</h2><a href="{{ url_for('catalogo') }}">Ver todo el catálogo</a></div>
+  {% if destacados %}<div class="grid">{% for p in destacados %}{{ card(p) }}{% endfor %}</div>
+  {% else %}<p class="empty">Aún no hay relojes destacados.</p>{% endif %}
+</section>
+
+<section class="wrap block">
+  <div class="head"><h2>Nuevos lanzamientos</h2></div>
+  {% if nuevos %}<div class="grid">{% for p in nuevos %}{{ card(p) }}{% endfor %}</div>
+  {% else %}<p class="empty">Pronto agregaremos nuevos modelos.</p>{% endif %}
+</section>
+
+<section class="band">
+  <div class="wrap block">
+    <h2>Categorías</h2>
+    <div class="cats">{% for c in categorias %}
+      <a href="{{ url_for('catalogo', categoria=c.id) }}"><h3>{{ c.nombre }}</h3><p>{{ c.descripcion }}</p></a>
+    {% endfor %}</div>
+  </div>
+</section>
+
+<section class="wrap block split">
+  <div><h2>Hechos para durar</h2>
+    <p>Trabajamos con cajas de acero, cristal de zafiro cuando el modelo lo incluye y movimientos de cuarzo o automáticos. La ficha de cada reloj indica material, movimiento y resistencia al agua tal como figuran en nuestro inventario.</p></div>
+  <ul class="benefits">
+    <li><b>Pago contra entrega.</b> Pagas cuando recibes tu pedido.</li>
+    <li><b>Inventario verificado.</b> Confirmamos disponibilidad antes de registrar cada pedido.</li>
+    <li><b>Precios claros.</b> El total que ves es el total que pagas.</li>
+    <li><b>Atención directa.</b> Escríbenos y te respondemos por correo.</li>
+  </ul>
+</section>
+{% endblock %}
